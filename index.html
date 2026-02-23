@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerador de Sensibilidade</title>
+
+<style>
+body{
+  background:#111;
+  color:white;
+  font-family:Arial;
+  text-align:center;
+}
+
+.container{
+  margin-top:30px;
+}
+
+input, select, button{
+  padding:10px;
+  margin:5px;
+  border-radius:8px;
+  border:none;
+  font-size:16px;
+}
+
+button{
+  background:#00ff88;
+  font-weight:bold;
+}
+
+.resultado{
+  margin-top:20px;
+  font-size:18px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🔥 Gerador de Sensi FF 🔥</h1>
+
+<div class="container">
+
+<input type="number" id="dpi" placeholder="Digite sua DPI">
+<input type="number" id="botao" placeholder="Botão de atirar (ex:45)">
+
+<br>
+
+<select id="marca">
+  <option>Samsung Galaxy A</option>
+  <option>Samsung Galaxy S</option>
+  <option>Samsung Galaxy M</option>
+
+  <option>Realme RMX3830</option>
+  <option>Realme RMX3085</option>
+  <option>Realme RMX3263</option>
+  <option>Realme C55</option>
+  <option>Realme C53</option>
+
+  <option>Xiaomi Redmi</option>
+  <option>Xiaomi Mi</option>
+
+  <option>Poco X</option>
+  <option>Poco M</option>
+  <option>Poco F</option>
+
+  <option>Motorola G</option>
+  <option>Motorola Edge</option>
+  <option>Infinix</option>
+  <option>Asus Rog</option>
+  <option>iPhone</option>
+</select>
+
+<br>
+
+<button onclick="calcular()">CALCULAR SENSI</button>
+
+<div class="resultado" id="resultado"></div>
+
+</div>
+
+<script>
+
+function calcular(){
+
+let dpi = parseInt(document.getElementById("dpi").value);
+let botao = parseInt(document.getElementById("botao").value);
+let marca = document.getElementById("marca").value;
+
+if(!dpi || !botao){
+  alert("Preencha DPI e Botão!");
+  return;
+}
+
+// ==============================
+// REGRA INTELIGENTE DE DPI
+// ==============================
+
+let baseGeral;
+
+if (dpi < 600) {
+  baseGeral = 170 + (dpi % 31);
+} 
+else if (dpi >= 600 && dpi <= 700) {
+  baseGeral = 130 + (dpi % 21);
+} 
+else if (dpi >= 800 && dpi <= 900) {
+  baseGeral = 105 + (dpi % 11);
+} 
+else if (dpi >= 1000) {
+  baseGeral = 88 + (dpi % 13);
+} 
+else {
+  baseGeral = 150;
+}
+
+// ==============================
+// FATOR POR MARCA
+// ==============================
+
+const fatoresMarca = {
+
+  "Samsung Galaxy A": 1.02,
+  "Samsung Galaxy S": 0.98,
+  "Samsung Galaxy M": 1.01,
+
+  "Realme RMX3830": 1.04,
+  "Realme RMX3085": 1.03,
+  "Realme RMX3263": 1.05,
+  "Realme C55": 1.02,
+  "Realme C53": 1.01,
+
+  "Xiaomi Redmi": 0.97,
+  "Xiaomi Mi": 0.96,
+
+  "Poco X": 1.02,
+  "Poco M": 1.03,
+  "Poco F": 1.01,
+
+  "Motorola G": 1.01,
+  "Motorola Edge": 1.00,
+  "Infinix": 1.06,
+  "Asus Rog": 0.99,
+  "iPhone": 0.95
+};
+
+let fatorMarca = fatoresMarca[marca] || 1;
+
+// ==============================
+// AJUSTE BOTÃO
+// ==============================
+
+let ajusteBotao = botao / 50;
+
+let geral = baseGeral * fatorMarca * ajusteBotao;
+
+// ==============================
+// RED DOT VARIANDO
+// ==============================
+
+let redDot = (geral - 20) + (dpi % 7);
+
+// ==============================
+// REGRAS DAS MIRAS
+// ==============================
+
+let mira2x = redDot + 15;
+let mira4x = mira2x + 20;
+
+// ==============================
+// AWM ENTRE 1 E 15
+// ==============================
+
+let awm = (dpi % 15) + 1; // sempre 1 até 15
+
+// ==============================
+// LIMITADOR 0 A 200
+// ==============================
+
+function limitar(valor){
+  if(valor > 200) return 200;
+  if(valor < 0) return 0;
+  return Math.round(valor);
+}
+
+geral = limitar(geral);
+redDot = limitar(redDot);
+mira2x = limitar(mira2x);
+mira4x = limitar(mira4x);
+
+let olhadinha = 6;
+
+// ==============================
+// MOSTRAR RESULTADO
+// ==============================
+
+document.getElementById("resultado").innerHTML =
+`
+🎯 Geral: ${geral} <br>
+🔴 Red Dot: ${redDot} <br>
+🔵 2x: ${mira2x} <br>
+🟣 4x: ${mira4x} <br>
+🎯 AWM: ${awm} <br>
+👁️ Olhadinha: ${olhadinha}
+`;
+
+}
+
+</script>
+
+</body>
+</html>
